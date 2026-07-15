@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>球衣客製化設計工具 | VTX Active Wear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14161b;
+    --panel:#1c1f26;
+    --panel-2:#20232b;
+    --border:#2b2f38;
+    --text:#f2f1ec;
+    --muted:#9aa0ac;
+    --accent:#c9ff3d;
+    --accent-dim:#8fb82a;
+
+    --jersey-main:#d7263d;
+    --jersey-sleeve:#1c1f26;
+    --jersey-trim:#ffffff;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .kit-app{
+    max-width:1100px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+
+  .kit-header{
+    margin-bottom:24px;
+  }
+  .kit-header .eyebrow{
+    font-family:'Teko',sans-serif;
+    font-size:15px;
+    letter-spacing:4px;
+    color:var(--accent);
+    font-weight:600;
+    text-transform:uppercase;
+  }
+  .kit-header h1{
+    font-family:'Teko',sans-serif;
+    font-size:clamp(32px,6vw,48px);
+    font-weight:600;
+    letter-spacing:1px;
+    margin:2px 0 0;
+    line-height:1.05;
+  }
+
+  .kit-layout{
+    display:grid;
+    grid-template-columns: 420px 1fr;
+    gap:20px;
+    align-items:start;
+  }
+
+  /* ---------- 預覽區 ---------- */
+  .preview-panel{
+    background:linear-gradient(180deg,#1a1d24,#15171d);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:20px;
+    position:sticky;
+    top:20px;
+  }
+
+  .view-tabs{
+    display:flex;
+    gap:8px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:4px;
+    width:max-content;
+    margin:0 auto 18px;
+  }
+  .view-tabs button{
+    font-family:'Teko',sans-serif;
+    font-size:16px;
+    letter-spacing:1px;
+    font-weight:600;
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    padding:8px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  .view-tabs button.active{
+    background:var(--accent);
+    color:#12140f;
+  }
+
+  .jersey-stage{
+    perspective:1200px;
+    display:flex;
+    justify-content:center;
+  }
+  .jersey-stage svg{
+    width:100%;
+    max-width:280px;
+    height:auto;
+    display:none;
+    animation:pop .35s ease;
+  }
+  .jersey-stage svg.active{ display:block; }
+
+  @keyframes pop{
+    from{ opacity:0; transform:translateY(6px) scale(.98); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  .chest-text{
+    font-family:'Teko',sans-serif;
+    font-weight:600;
+    font-size:26px;
+    fill:var(--jersey-trim);
+    letter-spacing:2px;
+  }
+  .back-name{
+    font-family:'Teko',sans-serif;
+    font-weight:600;
+    font-size:24px;
+    fill:var(--jersey-trim);
+    letter-spacing:3px;
+  }
+  .back-number{
+    font-family:'Teko',sans-serif;
+    font-weight:700;
+    font-size:108px;
+    fill:var(--jersey-trim);
+  }
+
+  .summary-line{
+    margin-top:18px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .summary-line strong{
+    color:var(--text);
+  }
+
+  /* ---------- 控制面板 ---------- */
+  .controls{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .control-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px 18px 20px;
+  }
+  .control-card h2{
+    font-family:'Teko',sans-serif;
+    font-size:20px;
+    letter-spacing:1px;
+    font-weight:600;
+    margin:0 0 12px;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .control-card h2::before{
+    content:"";
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--accent);
+    display:inline-block;
+  }
+
+  .swatch-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+  .swatch{
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    border:2px solid transparent;
+    cursor:pointer;
+    position:relative;
+    outline-offset:2px;
+  }
+  .swatch.active{
+    border-color:var(--accent);
+  }
+  .swatch.active::after{
+    content:"✓";
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    color:#12140f;
+    text-shadow:0 0 2px rgba(255,255,255,.6);
+  }
+
+  .color-field{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:8px 0;
+    border-top:1px dashed var(--border);
+  }
+  .color-field:first-of-type{ border-top:none; padding-top:0; }
+  .color-field label{
+    font-size:14px;
+    color:var(--muted);
+  }
+  .color-field input[type="color"]{
+    width:38px;
+    height:38px;
+    padding:0;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:none;
+    cursor:pointer;
+  }
+
+  .text-field{ margin-bottom:14px; }
+  .text-field:last-child{ margin-bottom:0; }
+  .text-field label{
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .text-field input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:10px;
+    padding:11px 12px;
+    font-size:15px;
+    font-family:'Inter',sans-serif;
+  }
+  .text-field input:focus-visible,
+  button:focus-visible,
+  .swatch:focus-visible{
+    outline:2px solid var(--accent);
+  }
+
+  .pill-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .pill{
+    min-width:48px;
+    min-height:44px;
+    padding:0 14px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:var(--panel-2);
+    color:var(--text);
+    font-family:'Teko',sans-serif;
+    font-size:16px;
+    letter-spacing:1px;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .pill.active{
+    background:var(--accent);
+    color:#12140f;
+    border-color:var(--accent);
+    font-weight:600;
+  }
+
+  .contact-field{
+    margin-bottom:14px;
+  }
+
+  .cta{
+    width:100%;
+    min-height:52px;
+    border:none;
+    border-radius:12px;
+    background:var(--accent);
+    color:#12140f;
+    font-family:'Teko',sans-serif;
+    font-size:20px;
+    letter-spacing:1px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .cta:hover{ background:var(--accent-dim); }
+  .cta:active{ transform:scale(.98); }
+  .cta:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+  }
+
+  .cta-note{
+    margin-top:10px;
+    font-size:12px;
+    color:var(--muted);
+    text-align:center;
+    line-height:1.5;
+  }
+
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:24px;
+    transform:translate(-50%,20px);
+    background:var(--panel-2);
+    border:1px solid var(--accent);
+    color:var(--text);
+    padding:12px 20px;
+    border-radius:12px;
+    font-size:14px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    max-width:90%;
+    text-align:center;
+    z-index:20;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translate(-50%,0);
+  }
+
+  /* ---------- RWD：手機版 ---------- */
+  @media (max-width:780px){
+    .kit-layout{
+      grid-template-columns:1fr;
+    }
+    .preview-panel{
+      position:static;
+      padding:16px;
+    }
+    .jersey-stage svg{ max-width:220px; }
+    .back-number{ font-size:100px; }
+  }
+
+  @media (max-width:420px){
+    .kit-app{ padding:20px 14px 48px; }
+    .control-card{ padding:16px; }
+    .pill{ padding:0 12px; font-size:15px; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .jersey-stage svg{ animation:none; }
+    .cta{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="kit-app">
+
+  <header class="kit-header">
+    <div class="eyebrow">Custom Kit Builder</div>
+    <h1>設計你的專屬球衣</h1>
+  </header>
+
+  <div class="kit-layout">
+
+    <!-- 預覽區 -->
+    <section class="preview-panel" aria-label="球衣預覽">
+      <div class="view-tabs" role="tablist">
+        <button type="button" class="active" data-view="front" role="tab" aria-selected="true">正面</button>
+        <button type="button" data-view="back" role="tab" aria-selected="false">背面</button>
+      </div>
+
+      <div class="jersey-stage">
+        <!-- 正面 SVG -->
+        <svg id="svgFront" class="active" viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg">
+          <path d="M88,26 L52,34 L34,86 L62,100 L88,58 Z" style="fill:var(--jersey-sleeve)"/>
+          <path d="M172,26 L208,34 L226,86 L198,100 L172,58 Z" style="fill:var(--jersey-sleeve)"/>
+          <path d="M40,78 L58,92" stroke="var(--jersey-trim)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M220,78 L202,92" stroke="var(--jersey-trim)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M90,8 L170,8 L172,26 L172,58 L188,58 L188,286 Q188,294 180,294 L80,294 Q72,294 72,286 L72,58 L88,58 L88,26 Z" style="fill:var(--jersey-main)"/>
+          <rect x="74" y="58" width="6" height="228" style="fill:var(--jersey-trim)"/>
+          <rect x="180" y="58" width="6" height="228" style="fill:var(--jersey-trim)"/>
+          <rect x="72" y="280" width="116" height="8" style="fill:var(--jersey-trim)"/>
+          <path id="collarCrewFront" d="M96,8 Q130,24 164,8" fill="none" style="stroke:var(--jersey-trim)" stroke-width="8" stroke-linecap="round"/>
+          <path id="collarVFront" d="M96,8 L130,36 L164,8" fill="none" style="stroke:var(--jersey-trim)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" visibility="hidden"/>
+          <text id="chestText" x="130" y="150" text-anchor="middle" class="chest-text">TEAM</text>
+        </svg>
+
+        <!-- 背面 SVG -->
+        <svg id="svgBack" viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg">
+          <path d="M88,26 L52,34 L34,86 L62,100 L88,58 Z" style="fill:var(--jersey-sleeve)"/>
+          <path d="M172,26 L208,34 L226,86 L198,100 L172,58 Z" style="fill:var(--jersey-sleeve)"/>
+          <path d="M40,78 L58,92" stroke="var(--jersey-trim)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M220,78 L202,92" stroke="var(--jersey-trim)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M90,8 L170,8 L172,26 L172,58 L188,58 L188,286 Q188,294 180,294 L80,294 Q72,294 72,286 L72,58 L88,58 L88,26 Z" style="fill:var(--jersey-main)"/>
+          <rect x="74" y="58" width="6" height="228" style="fill:var(--jersey-trim)"/>
+          <rect x="180" y="58" width="6" height="228" style="fill:var(--jersey-trim)"/>
+          <rect x="72" y="280" width="116" height="8" style="fill:var(--jersey-trim)"/>
+          <path d="M96,8 Q130,24 164,8" fill="none" style="stroke:var(--jersey-trim)" stroke-width="8" stroke-linecap="round"/>
+          <path id="nameArc" d="M78,72 Q130,42 182,72" fill="none"/>
+          <text class="back-name">
+            <textPath id="backNameText" href="#nameArc" startOffset="50%" text-anchor="middle">PLAYER</textPath>
+          </text>
+          <text id="backNumberText" x="130" y="210" text-anchor="middle" class="back-number">7</text>
+        </svg>
+      </div>
+
+      <p class="summary-line">
+        目前選擇：<strong id="summarySize">M</strong> ・
+        領口 <strong id="summaryCollar">圓領</strong> ・
+        背號 <strong id="summaryNumber">7</strong>
+      </p>
+    </section>
+
+    <!-- 控制面板 -->
+    <section class="controls" aria-label="球衣設定">
+
+      <div class="control-card">
+        <h2>球衣主色</h2>
+        <div class="swatch-row" id="mainSwatches">
+          <button class="swatch active" style="background:#d7263d" data-color="#d7263d" aria-label="紅色"></button>
+          <button class="swatch" style="background:#1e63c9" data-color="#1e63c9" aria-label="藍色"></button>
+          <button class="swatch" style="background:#0e7a4c" data-color="#0e7a4c" aria-label="綠色"></button>
+          <button class="swatch" style="background:#f2a900" data-color="#f2a900" aria-label="黃色"></button>
+          <button class="swatch" style="background:#111318" data-color="#111318" aria-label="黑色"></button>
+          <button class="swatch" style="background:#f4f2ec" data-color="#f4f2ec" aria-label="白色"></button>
+          <input type="color" id="mainCustom" value="#d7263d" aria-label="自訂主色">
+        </div>
+      </div>
+
+      <div class="control-card">
+        <h2>細節配色</h2>
+        <div class="color-field">
+          <label for="sleeveColor">袖子顏色</label>
+          <input type="color" id="sleeveColor" value="#1c1f26">
+        </div>
+        <div class="color-field">
+          <label for="trimColor">滾邊 / 領口顏色</label>
+          <input type="color" id="trimColor" value="#ffffff">
+        </div>
+      </div>
+
+      <div class="control-card">
+        <h2>領口款式</h2>
+        <div class="pill-row" id="collarToggle">
+          <button class="pill active" data-collar="crew">圓領</button>
+          <button class="pill" data-collar="v">V領</button>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <h2>文字與背號</h2>
+        <div class="text-field">
+          <label for="teamNameInput">隊名（正面胸前）</label>
+          <input type="text" id="teamNameInput" maxlength="10" placeholder="例如：TAIPEI">
+        </div>
+        <div class="text-field">
+          <label for="playerNameInput">球員姓名（背面）</label>
+          <input type="text" id="playerNameInput" maxlength="12" placeholder="例如：CHEN">
+        </div>
+        <div class="text-field">
+          <label for="numberInput">背號</label>
+          <input type="text" id="numberInput" inputmode="numeric" maxlength="2" placeholder="0-99" value="7">
+        </div>
+      </div>
+
+      <div class="control-card">
+        <h2>尺寸</h2>
+        <div class="pill-row" id="sizeRow">
+          <button class="pill" data-size="XS">XS</button>
+          <button class="pill" data-size="S">S</button>
+          <button class="pill active" data-size="M">M</button>
+          <button class="pill" data-size="L">L</button>
+          <button class="pill" data-size="XL">XL</button>
+          <button class="pill" data-size="XXL">XXL</button>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <h2>你的聯絡資訊</h2>
+        <div class="contact-field text-field">
+          <label for="customerName">姓名</label>
+          <input type="text" id="customerName" placeholder="請輸入您的姓名">
+        </div>
+        <div class="contact-field text-field">
+          <label for="customerContact">聯絡方式（Email 或電話）</label>
+          <input type="text" id="customerContact" placeholder="方便我們回覆您的聯絡方式">
+        </div>
+      </div>
+
+      <button class="cta" id="sendOrderBtn">用 Email 送出訂製需求</button>
+      <p class="cta-note">按下後會開啟您的 Email App，內容已自動幫您填好，確認無誤後按「傳送」即可送出給我們。</p>
+
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  const SHOP_EMAIL = 'vtxactivewear@gmail.com';
+  const root = document.documentElement.style;
+
+  // ---------- 顏色 ----------
+  const mainSwatches = document.querySelectorAll('#mainSwatches .swatch');
+  const mainCustom = document.getElementById('mainCustom');
+  const sleeveColor = document.getElementById('sleeveColor');
+  const trimColor = document.getElementById('trimColor');
+
+  function setMainColor(hex){
+    root.setProperty('--jersey-main', hex);
+    mainCustom.value = hex;
+    mainSwatches.forEach(sw => sw.classList.toggle('active', sw.dataset.color.toLowerCase() === hex.toLowerCase()));
+  }
+
+  mainSwatches.forEach(sw=>{
+    sw.addEventListener('click', ()=> setMainColor(sw.dataset.color));
+  });
+  mainCustom.addEventListener('input', ()=> setMainColor(mainCustom.value));
+
+  sleeveColor.addEventListener('input', ()=>{
+    root.setProperty('--jersey-sleeve', sleeveColor.value);
+  });
+  trimColor.addEventListener('input', ()=>{
+    root.setProperty('--jersey-trim', trimColor.value);
+  });
+
+  // ---------- 領口款式 ----------
+  const collarCrew = document.getElementById('collarCrewFront');
+  const collarV = document.getElementById('collarVFront');
+  const collarButtons = document.querySelectorAll('#collarToggle .pill');
+  const summaryCollar = document.getElementById('summaryCollar');
+  let selectedCollar = '圓領';
+
+  collarButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      collarButtons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const isCrew = btn.dataset.collar === 'crew';
+      collarCrew.setAttribute('visibility', isCrew ? 'visible' : 'hidden');
+      collarV.setAttribute('visibility', isCrew ? 'hidden' : 'visible');
+      selectedCollar = isCrew ? '圓領' : 'V領';
+      summaryCollar.textContent = selectedCollar;
+    });
+  });
+
+  // ---------- 隊名 / 姓名 / 背號 ----------
+  const chestText = document.getElementById('chestText');
+  const backNameText = document.getElementById('backNameText');
+  const backNumberText = document.getElementById('backNumberText');
+  const summaryNumber = document.getElementById('summaryNumber');
+
+  const teamNameInput = document.getElementById('teamNameInput');
+  const playerNameInput = document.getElementById('playerNameInput');
+  const numberInput = document.getElementById('numberInput');
+
+  teamNameInput.addEventListener('input', ()=>{
+    chestText.textContent = (teamNameInput.value || 'TEAM').toUpperCase();
+  });
+  playerNameInput.addEventListener('input', ()=>{
+    backNameText.textContent = (playerNameInput.value || 'PLAYER').toUpperCase();
+  });
+  numberInput.addEventListener('input', ()=>{
+    let v = numberInput.value.replace(/[^0-9]/g,'').slice(0,2);
+    numberInput.value = v;
+    const display = v === '' ? '0' : v;
+    backNumberText.textContent = display;
+    summaryNumber.textContent = display;
+  });
+
+  // ---------- 尺寸 ----------
+  const sizeButtons = document.querySelectorAll('#sizeRow .pill');
+  const summarySize = document.getElementById('summarySize');
+  let selectedSize = 'M';
+
+  sizeButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      sizeButtons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedSize = btn.dataset.size;
+      summarySize.textContent = selectedSize;
+    });
+  });
+
+  // ---------- 正面 / 背面切換 ----------
+  const viewButtons = document.querySelectorAll('.view-tabs button');
+  const svgFront = document.getElementById('svgFront');
+  const svgBack = document.getElementById('svgBack');
+
+  viewButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      viewButtons.forEach(b=>{
+        b.classList.remove('active');
+        b.setAttribute('aria-selected','false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected','true');
+
+      if(btn.dataset.view === 'front'){
+        svgFront.classList.add('active');
+        svgBack.classList.remove('active');
+      }else{
+        svgBack.classList.add('active');
+        svgFront.classList.remove('active');
+      }
+    });
+  });
+
+  // ---------- 用 Email 送出訂製需求 ----------
+  const sendOrderBtn = document.getElementById('sendOrderBtn');
+  const customerName = document.getElementById('customerName');
+  const customerContact = document.getElementById('customerContact');
+  const toast = document.getElementById('toast');
+  let toastTimer;
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> toast.classList.remove('show'), 2600);
+  }
+
+  sendOrderBtn.addEventListener('click', ()=>{
+    const name = customerName.value.trim();
+    const contact = customerContact.value.trim();
+
+    if(!name || !contact){
+      showToast('請先填寫您的姓名與聯絡方式');
+      return;
+    }
+
+    const team = (teamNameInput.value || 'TEAM').toUpperCase();
+    const player = (playerNameInput.value || 'PLAYER').toUpperCase();
+    const number = numberInput.value || '0';
+
+    const subject = `球衣訂製需求 - ${team} #${number}（${name}）`;
+
+    const bodyLines = [
+      `姓名：${name}`,
+      `聯絡方式：${contact}`,
+      '',
+      '--- 球衣設計內容 ---',
+      `隊名：${team}`,
+      `球員姓名：${player}`,
+      `背號：${number}`,
+      `尺寸：${selectedSize}`,
+      `領口款式：${selectedCollar}`,
+      `主色：${mainCustom.value}`,
+      `袖子顏色：${sleeveColor.value}`,
+      `滾邊 / 領口顏色：${trimColor.value}`
+    ];
+
+    const body = bodyLines.join('\n');
+
+    const mailtoLink = `mailto:${SHOP_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    window.location.href = mailtoLink;
+  });
+})();
+</script>
+
+</body>
+</html>
